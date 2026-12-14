@@ -50,6 +50,10 @@ function wrap(text, per, maxLines) {
   return lines.slice(0, maxLines);
 }
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "repo";
+// GitHub `blog` often has no protocol; without it the link becomes relative and 404s.
+const normalizeUrl = (raw) => { const s = String(raw || "").trim(); if (!s) return ""; return /^https?:\/\//i.test(s) ? s : `https://${s.replace(/^\/+/, "")}`; };
+// Accept "repo", "owner/repo" or "owner/repo.git" and compare case-insensitively.
+const repoKey = (s) => String(s || "").trim().replace(/^\/+|\/+$/g, "").replace(/\.git$/i, "").split("/").pop().toLowerCase();
 
 function fretCorner(color, s) {
   const u = s / 4;
@@ -118,9 +122,20 @@ function cardSvg(p, repo) {
   const updated = repo.updated_at ? new Date(repo.updated_at).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${frame(p, W, H, "card")}<rect x="${badgeX}" y="${badgeY}" width="${badgeSize}" height="${badgeSize}" rx="3" fill="${p.accent}"/><text x="${badgeX + badgeSize / 2}" y="${badgeY + badgeSize - 8}" text-anchor="middle" font-family="${SERIF}" font-size="13" font-weight="700" fill="${p.bg}">${esc((repo.name[0] || "?").toUpperCase())}</text><text x="${titleX}" y="${rowBaseline}" font-family="${MONO}" font-size="16" font-weight="700" fill="${p.ink}">${esc(trunc(repo.name, 28))}</text>${lines.map((l, i) => `<text x="${PAD_X}" y="${descY0 + i * 19}" font-family="${SANS}" font-size="13" fill="${p.muted}">${esc(l)}</text>`).join("")}<line x1="${PAD_X}" y1="${dividerY}" x2="${W - PAD_X}" y2="${dividerY}" stroke="${p.borderSoft}"/>${lang ? `<circle cx="${PAD_X + 5}" cy="${langCy}" r="5" fill="${lang}"/><text x="${PAD_X + 17}" y="${bottomBaseline}" font-family="${MONO}" font-size="11.5" fill="${p.muted}">${esc(repo.language)}</text>` : `<text x="${PAD_X}" y="${bottomBaseline}" font-family="${MONO}" font-size="11.5" fill="${p.faint}">—</text>`}<text x="${statsX}" y="${bottomBaseline}" font-family="${MONO}" font-size="11.5" fill="${p.muted}">★ ${compact(repo.stargazers_count || 0)}</text><text x="${forksX}" y="${bottomBaseline}" font-family="${MONO}" font-size="11.5" fill="${p.muted}">⑂ ${compact(repo.forks_count || 0)}</text>${updated ? `<text x="${W - PAD_X}" y="${bottomBaseline}" text-anchor="end" font-family="${MONO}" font-size="10.5" fill="${p.faint}">${esc(updated)}</text>` : ""}<circle cx="${dotCx}" cy="${dotCy}" r="4" fill="${p.accent}"/>${fretCorners(p, 0, 0, W, H, FRET_INSET, FRET_SIZE)}</svg>`;
 }
-function linkSvg(p, kind, label) {
-  const w = Math.round(16 + 18 + (label.length + 2) * 6.9) + 14, h = 34;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="4" fill="${p.bgAlt}" stroke="${p.border}"/><circle cx="19" cy="17" r="5" fill="none" stroke="${p.accent}" stroke-width="1.6"/><text x="34" y="21" font-family="${MONO}" font-size="12" fill="${p.ink}">${esc(trunc(label, 40))}</text><circle cx="${w - 12}" cy="17" r="2.2" fill="${p.accent}"/></svg>`;
+// Icon paths: keep in sync with src/lib/svg/link.ts (single source of truth is that file).
+const LINK_ICONS = {
+  website: '<circle cx="0" cy="0" r="6" fill="none" stroke="COLOR" stroke-width="1.6"/><path d="M-6 0 H6 M0 -6 C3 -2 3 2 0 6 C-3 2 -3 -2 0 -6" fill="none" stroke="COLOR" stroke-width="1.2"/>',
+  github: '<path d="M0 -7 L2 -2 L7 -2 L3 1.5 L4.5 7 L0 4 L-4.5 7 L-3 1.5 L-7 -2 L-2 -2 Z" fill="COLOR"/>',
+  repo: '<path d="M-5 -6 H5 V6 H-5 Z M-2 -2 H3 M-2 1 H3" fill="none" stroke="COLOR" stroke-width="1.5"/>',
+  repos: '<path d="M-6 -5 V6 M-1.5 -5 V6 M4 -5 V6" stroke="COLOR" stroke-width="2"/>',
+};
+function linkSvg(p, kind, label, href) {
+  const text = trunc(label || kind, 40);
+  const w = Math.round(16 + 18 + (text.length + 2) * 6.9) + 14, h = 34;
+  const icon = (LINK_ICONS[kind] || LINK_ICONS.repo).replace(/COLOR/g, p.accent);
+  const inner = `<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="4" fill="${p.bgAlt}" stroke="${p.border}" stroke-width="1.2"/><g transform="translate(19 ${h / 2})">${icon}</g><text x="34" y="${h / 2 + 4}" font-family="${MONO}" font-size="12" fill="${p.ink}">${esc(text)}</text><circle cx="${w - 12}" cy="${h / 2}" r="2.2" fill="${p.accent}"/>`;
+  const body = href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${inner}</a>` : inner;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
 }
 function activitySvg(p, weeksInput, total, streak = 0, longest = 0, username = USERNAME) {
   // Compact fretwork: inset 6 + arm 14 = 20px bound. All content shares padX = bound + 12.
@@ -174,9 +189,36 @@ async function main() {
     if (r.ok) avatarUri = `data:${r.headers.get("content-type") || "image/jpeg"};base64,${Buffer.from(await r.arrayBuffer()).toString("base64")}`;
   }
   const allRepos = await gh(`/users/${encodeURIComponent(USERNAME)}/repos?per_page=100&sort=updated`);
+  const repoNames = new Set(allRepos.map((r) => String(r.name).toLowerCase()));
+  // REST profile field is `public_repos`; the hero reads `publicRepos`. Never report 0 when repos exist.
+  user.publicRepos = Math.max(Number(user.public_repos) || 0, allRepos.length);
   const sorted = [...allRepos].sort((a, b) => (b.stargazers_count || 0) - (a.stargazers_count || 0));
-  const chosen = REPOS_ENV.length ? REPOS_ENV.map((n) => allRepos.find((r) => r.name === n)).filter(Boolean) : sorted.slice(0, 4);
+  const findRepo = (want) => {
+    const key = repoKey(want);
+    if (!key) return null;
+    return allRepos.find((r) => String(r.name).toLowerCase() === key)
+      || allRepos.find((r) => String(r.full_name || "").toLowerCase() === String(want).trim().toLowerCase())
+      || allRepos.find((r) => slug(r.name) === slug(key))
+      || null;
+  };
+  const picked = [];
+  for (const want of REPOS_ENV) {
+    let hit = findRepo(want);
+    if (!hit && repoKey(want) && !repoNames.has(repoKey(want))) {
+      // Older repo outside the first 100 results: look it up directly.
+      try { hit = await gh(`/repos/${encodeURIComponent(USERNAME)}/${encodeURIComponent(repoKey(want))}`); } catch { hit = null; }
+    }
+    if (hit && !picked.some((r) => r.name === hit.name)) picked.push(hit);
+  }
+  const nonFork = sorted.filter((r) => !r.fork);
+  const chosen = (picked.length ? picked : nonFork.length ? nonFork : sorted).slice(0, 4);
   user.totalStars = allRepos.reduce((s, r) => s + (r.stargazers_count || 0), 0);
+  const SITE = normalizeUrl(user.blog || "");
+  const LINKS = [
+    ["github", "GitHub", `https://github.com/${USERNAME}`],
+    ["website", "Website", SITE || `https://github.com/${USERNAME}`],
+    ["repos", "Repositories", `https://github.com/${USERNAME}?tab=repositories`],
+  ];
 
   // Activity: GraphQL when token present, else empty-grid fallback (events API is not calendar-complete).
   let weeks = [], total = 0;
@@ -204,28 +246,32 @@ async function main() {
 
   for (const [mode, p] of [["light", LIGHT], ["dark", DARK]]) {
     await write(`hero-${mode}.svg`, heroSvg(p, user, avatarUri, TAGLINE));
-    await write(`header-repos-${mode}.svg`, headerSvg(p, "Selected Repositories", "01", chosen.length || undefined));
+    if (chosen.length) await write(`header-repos-${mode}.svg`, headerSvg(p, "Selected Repositories", "01", chosen.length));
     await write(`header-activity-${mode}.svg`, headerSvg(p, "Contribution Activity", chosen.length ? "02" : "01"));
     if (SHOW_ACTIVITY) await write(`activity-${mode}.svg`, activitySvg(p, weeks, total, streakNow, longestNow, USERNAME));
-    if (SHOW_LINKS) for (const k of ["github", "website", "repos"]) await write(`link-${k}-${mode}.svg`, linkSvg(p, k, k === "github" ? "GitHub" : k === "website" ? "Website" : "Repositories"));
+    if (SHOW_LINKS) for (const [k, label, href] of LINKS) await write(`link-${k}-${mode}.svg`, linkSvg(p, k, label, href));
     for (const r of chosen) await write(`card-${slug(r.name)}-${mode}.svg`, cardSvg(p, r));
   }
 
+  // Link buttons must be real anchors; an <img> alone is not clickable on GitHub.
+  const linked = (file, alt, href) => `<a href="${esc(href)}">${pic(file, alt).replace(/\n\s*/g, "")}</a>`;
   const parts = [pic("hero", `${USERNAME} profile`), ""];
-  if (SHOW_LINKS) { for (const k of ["github", "website", "repos"]) parts.push(pic(`link-${k}`, k)); parts.push(""); }
+  if (SHOW_LINKS) { for (const [k, label, href] of LINKS) parts.push(linked(`link-${k}`, label, href)); parts.push(""); }
   if (chosen.length) {
     parts.push(pic("header-repos", "Selected Repositories"), "", "");
+    // Real HTML table: a markdown table needs a header row, and <br> inside a cell breaks <picture>.
     const rows = [];
     for (let i = 0; i < chosen.length; i += 2) {
       const a = chosen[i], b = chosen[i + 1];
-      rows.push(`| ${pic(`card-${slug(a.name)}`, a.name).replace(/\n/g, "<br>")} | ${b ? pic(`card-${slug(b.name)}`, b.name).replace(/\n/g, "<br>") : ""} |`);
+      const cellA = pic(`card-${slug(a.name)}`, a.name).replace(/\n\s*/g, "");
+      const cellB = b ? pic(`card-${slug(b.name)}`, b.name).replace(/\n\s*/g, "") : "";
+      rows.push(`<tr><td>${cellA}</td><td>${cellB}</td></tr>`);
     }
-    parts.push("|---|---|", ...rows, "");
+    parts.push("<table>", ...rows, "</table>", "");
   }
-  if (SHOW_ACTIVITY) parts.push(pic(chosen.length ? "header-activity" : "header-repos", "Contribution Activity"), "", pic("activity", `${USERNAME} activity`), "", "");
-  parts.push("---", "", `<sub>Generated by InkForge GitHub Action · Seal Ink skin · Zero-server, free forever</sub>`, "");
-  await writeFile(join(ROOT, "README.md"), parts.join("\n"), "utf8");
-  console.log(`InkForge: wrote ${chosen.length} repo cards, activity=${SHOW_ACTIVITY}, total=${total}`);
+  if (SHOW_ACTIVITY) parts.push(pic("header-activity", "Contribution Activity"), "", pic("activity", `${USERNAME} activity`), "");
+  await writeFile(join(ROOT, "README.md"), parts.join("\n").replace(/\n+$/, "\n"), "utf8");
+  console.log(`InkForge: publicRepos=${user.publicRepos} wrote ${chosen.length} repo cards (${chosen.map((r) => r.name).join(", ") || "none"}), activity=${SHOW_ACTIVITY}, total=${total}`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
