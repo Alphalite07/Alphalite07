@@ -1,0 +1,54 @@
+name: Update README (InkForge)
+
+# Free forever: runs on GitHub-hosted runners, no external server, no secrets needed
+# beyond the automatic GITHUB_TOKEN. Commits regenerated SVGs back to this repo.
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # daily at 03:17 UTC
+  workflow_dispatch: {}
+  push:
+    paths:
+      - "scripts/generate-readme.mjs"
+      - ".github/workflows/update-readme.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: inkforge-readme
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Generate Seal Ink README assets
+        run: node scripts/generate-readme.mjs
+        env:
+          # Automatic per-run token — enables the GraphQL activity calendar.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INKFORGE_USERNAME: "Alphalite07"
+          INKFORGE_REPOS: "inkforge,sumi,paper-planes,seal-press"
+          INKFORGE_ACTIVITY: "true"
+          INKFORGE_LINKS: "true"
+          # Optional overrides (repo Settings → Variables, or edit here):
+          
+          
+          
+          
+                - name: Commit changes
+        run: |
+          git config user.name "inkforge-bot"
+          git config user.email "inkforge-bot@users.noreply.github.com"
+          git add README.md assets
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "chore: update InkForge README [skip ci]"
+            git push
+          fi
