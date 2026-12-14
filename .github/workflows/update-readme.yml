@@ -36,12 +36,8 @@ jobs:
           INKFORGE_REPOS: "inkforge,sumi,paper-planes,seal-press"
           INKFORGE_ACTIVITY: "true"
           INKFORGE_LINKS: "true"
-          # Optional overrides (repo Settings → Variables, or edit here):
-          
-          
-          
-          
-                - name: Commit changes
+          # Optional overrides (repo Settings -> Variables, or edit here):
+      - name: Commit changes
         run: |
           git config user.name "inkforge-bot"
           git config user.email "inkforge-bot@users.noreply.github.com"
