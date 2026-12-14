@@ -33,7 +33,7 @@ jobs:
           # Automatic per-run token — enables the GraphQL activity calendar.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           INKFORGE_USERNAME: "Alphalite07"
-          INKFORGE_REPOS: "inkforge,sumi,paper-planes,seal-press"
+          INKFORGE_REPOS: "Helixforge,Bioacoustics-Suite,Animal-Classifier,Sonic-Link"
           INKFORGE_ACTIVITY: "true"
           INKFORGE_LINKS: "true"
           # Optional overrides (repo Settings -> Variables, or edit here):
