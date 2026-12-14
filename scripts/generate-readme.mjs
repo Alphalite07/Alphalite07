@@ -1,12 +1,12 @@
-# ─────────────────────────────────────────────────────────────
-# InkForge configuration generated in the studio
-# Username : Alphalite07
-# Tagline  : (profile bio)
-# Repos    : inkforge, sumi, paper-planes, seal-press
-# Activity : on   Links: on
-# Edit the workflow env below (or repo Variables) to change them.
-# ─────────────────────────────────────────────────────────────
 #!/usr/bin/env node
+// ─────────────────────────────────────────────────────────────
+// InkForge configuration generated in the studio
+// Username : Alphalite07
+// Tagline  : (profile bio)
+// Repos    : inkforge, sumi, paper-planes, seal-press
+// Activity : on   Links: on
+// Edit the workflow env below (or repo Variables) to change them.
+// ─────────────────────────────────────────────────────────────
 /**
  * InkForge standalone generator — runs inside YOUR <username>/<username> repo.
  * Zero dependencies, zero external server. Writes static SVGs to ./assets and README.md.
