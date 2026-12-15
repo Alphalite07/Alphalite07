@@ -13,10 +13,27 @@
 </picture>
 
 
-<table>
-<tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-helixforge-dark.svg"><img src="./assets/card-helixforge-light.svg" alt="Helixforge"></picture></td><td><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-bioacoustics-suite-dark.svg"><img src="./assets/card-bioacoustics-suite-light.svg" alt="Bioacoustics-Suite"></picture></td></tr>
-<tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-animal-classifier-dark.svg"><img src="./assets/card-animal-classifier-light.svg" alt="Animal-Classifier"></picture></td><td><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-sonic-link-dark.svg"><img src="./assets/card-sonic-link-light.svg" alt="Sonic-Link"></picture></td></tr>
-</table>
+<p>
+<a href="https://github.com/Alphalite07/Helixforge"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-helixforge-dark.svg"><img src="./assets/card-helixforge-light.svg" alt="Helixforge" width="49%"></picture></a>
+<a href="https://github.com/Alphalite07/Bioacoustics-Suite"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-bioacoustics-suite-dark.svg"><img src="./assets/card-bioacoustics-suite-light.svg" alt="Bioacoustics-Suite" width="49%"></picture></a>
+</p>
+
+<p>
+<a href="https://github.com/Alphalite07/Animal-Classifier"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-animal-classifier-dark.svg"><img src="./assets/card-animal-classifier-light.svg" alt="Animal-Classifier" width="49%"></picture></a>
+<a href="https://github.com/Alphalite07/Sonic-Link"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/card-sonic-link-dark.svg"><img src="./assets/card-sonic-link-light.svg" alt="Sonic-Link" width="49%"></picture></a>
+</p>
+
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/header-stack-dark.svg">
+  <img src="./assets/header-stack-light.svg" alt="Languages &amp; Stack">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/stack-dark.svg">
+  <img src="./assets/stack-light.svg" alt="Alphalite07 languages and stack">
+</picture>
+
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/header-activity-dark.svg">
